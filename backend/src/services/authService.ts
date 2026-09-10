@@ -16,6 +16,7 @@ const signToken = (user: { id: string; email: string; name: string; avatarUrl: s
     },
     env.JWT_SECRET,
     { expiresIn: env.JWT_EXPIRES_IN }
+    { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"] }
   );
 
 const createSession = async (userId: string, token: string) => {

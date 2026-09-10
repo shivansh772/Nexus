@@ -50,6 +50,10 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
   const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
 
   if (!token) {
+    if (env.NODE_ENV === "development" && env.DEV_GUEST_MODE !== false) {
+      req.user = guestUser;
+      return next();
+    }
     return res.status(401).json({ error: "Missing auth token" });
   }
 
@@ -63,6 +67,10 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
     };
     next();
   } catch {
+    if (env.NODE_ENV === "development" && env.DEV_GUEST_MODE !== false) {
+      req.user = guestUser;
+      return next();
+    }
     res.status(401).json({ error: "Invalid auth token" });
   }
 };

@@ -150,6 +150,46 @@ export const buildCrossDomainBridges = async (userId: string) => {
     bridgeText: `Fans of ${entry.item.title} also connect with ${index % 2 === 0 ? "cinematic synth albums" : "story-rich podcasts"}.`,
     confidence: 0.68 + index * 0.03
   }));
+  if (!recent.length) {
+    return [
+      {
+        source: "Atmospheric Cinema",
+        sourceDomain: "FILM",
+        bridgeText: "Because your profile leans into high depth and introspection, Nexus connects reflective films like 'Perfect Days' with warm vinyl jazz and storytelling podcasts.",
+        confidence: 0.94
+      },
+      {
+        source: "Epic Soundtracks",
+        sourceDomain: "MUSIC",
+        bridgeText: "Fans of modular electronic soundscapes also gravitate toward deep-space sci-fi cinema and acoustic neuroscience discussions.",
+        confidence: 0.89
+      },
+      {
+        source: "Creative Process",
+        sourceDomain: "PODCAST",
+        bridgeText: "Detailed production analysis from 'Song Exploder' bridges directly into architectural and analog culture journalism.",
+        confidence: 0.86
+      }
+    ];
+  }
+
+  const domainTargetMap: Record<string, string> = {
+    MUSIC: "cinematic sci-fi films and deep-dive audio essays",
+    FILM: "ambient vinyl albums and exploratory podcasts",
+    PODCAST: "related investigative journalism and mood soundtracks",
+    NEWS: "technological foresight podcasts and documentary videos",
+    VIDEO: "sound-focused musical artists and visual design essays"
+  };
+
+  return recent.slice(0, 6).map((entry, index) => {
+    const target = domainTargetMap[entry.item.type] || "cross-domain cultural highlights";
+    return {
+      source: entry.item.title,
+      sourceDomain: entry.item.type,
+      bridgeText: `Interactions with '${entry.item.title}' (${entry.item.type}) prompted Nexus to surface ${target}.`,
+      confidence: Math.min(0.98, 0.75 + index * 0.04)
+    };
+  });
 };
 
 export const getRecommendationsByType = async (userId: string, type: Item["type"]) => {
